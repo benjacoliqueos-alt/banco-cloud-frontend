@@ -11,6 +11,9 @@ export const routes:Routes=[
     {path:'admin/beneficios',canActivate:[roleGuard],data:{role:'ADMIN'},loadComponent:()=>import('./pages/admin-benefits').then(m=>m.AdminBenefits)},
     {path:'admin/clientes',canActivate:[roleGuard],data:{role:'ADMIN'},loadComponent:()=>import('./pages/admin-clients').then(m=>m.AdminClients)},
     {path:'admin/categorias',canActivate:[roleGuard],data:{role:'ADMIN'},loadComponent:()=>import('./pages/admin-categories').then(m=>m.AdminCategories)},
+    {path:'admin/mensajeria',canActivate:[roleGuard],data:{role:'ADMIN'},loadComponent:()=>import('./pages/admin-messaging').then(m=>m.AdminMessaging)},
+    {path:'admin/analitica',canActivate:[roleGuard],data:{role:'ADMIN'},loadComponent:()=>import('./pages/analytics').then(m=>m.Analytics)},
+    {path:'admin/kafka',canActivate:[roleGuard],data:{role:'ADMIN'},loadComponent:()=>import('./pages/kafka-admin').then(m=>m.KafkaAdmin)},
   ]},
   {path:'**',redirectTo:''}
 ];

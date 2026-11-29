@@ -17,7 +17,7 @@ export class AuthService {
     this.keycloak.onTokenExpired = () => { void this.token().catch(() => undefined); };
     try {
       await this.keycloak.init({onLoad:'check-sso',checkLoginIframe:false,pkceMethod:'S256',
-        responseMode:'query',redirectUri:location.origin+'/'});
+        responseMode:'query',redirectUri:location.origin+location.pathname});
       this.sync();
     } catch {
       this.reset();

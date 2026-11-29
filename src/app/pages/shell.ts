@@ -12,6 +12,9 @@ import { AuthService } from '../core/auth';
           <a routerLink="/admin/beneficios" routerLinkActive="selected"><span aria-hidden="true">◈</span> Beneficios</a>
           <a routerLink="/admin/clientes" routerLinkActive="selected"><span aria-hidden="true">◎</span> Clientes</a>
           <a routerLink="/admin/categorias" routerLinkActive="selected"><span aria-hidden="true">▦</span> Categorías</a>
+          <a routerLink="/admin/mensajeria" routerLinkActive="selected" aria-label="Mensajería"><span aria-hidden="true">⇄</span> Mensajería</a>
+          <a routerLink="/admin/analitica" routerLinkActive="selected"><span aria-hidden="true">▥</span> Analítica</a>
+          <a routerLink="/admin/kafka" routerLinkActive="selected"><span aria-hidden="true">≋</span> Kafka</a>
         } @else {
           <a routerLink="/estado" routerLinkActive="selected"><span aria-hidden="true">◎</span> Mi perfil</a>
           <a routerLink="/beneficios" routerLinkActive="selected"><span aria-hidden="true">◈</span> Explorar beneficios</a>

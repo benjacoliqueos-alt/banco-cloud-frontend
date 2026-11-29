@@ -9,6 +9,7 @@ export type EstadoUsuario = Usuario['estado'];
 export interface Beneficio {id:string;nombre:string;descripcion:string;descuento:number;disponible:boolean;categoriaId:string|null}
 export interface Categoria {id:string;nombre:string}
 export interface Inscripcion {id:string;beneficioId:string;fechaInscripcion:string}
+export type Comprobante = {estado:'PENDIENTE';inscripcionId:string}|{estado:'GENERADO';inscripcionId:string;folio:string;generado:string};
 @Injectable({providedIn:'root'})
 export class Api {
   private readonly http=inject(HttpClient);
@@ -16,6 +17,7 @@ export class Api {
   post<T>(path:string,body:unknown={}):Promise<T> {return firstValueFrom(this.http.post<T>(environment.apiBase+path,body));}
   patch<T>(path:string,body:unknown={}):Promise<T> {return firstValueFrom(this.http.patch<T>(environment.apiBase+path,body));}
   put<T>(path:string,body:unknown):Promise<T> {return firstValueFrom(this.http.put<T>(environment.apiBase+path,body));}
+  delete<T>(path:string):Promise<T> {return firstValueFrom(this.http.delete<T>(environment.apiBase+path));}
 }
 export function message(error:unknown):string {
   if(error instanceof HttpErrorResponse) {

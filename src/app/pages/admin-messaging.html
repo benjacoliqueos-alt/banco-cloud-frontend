@@ -1,0 +1,34 @@
+<div class="page-heading"><div><p class="eyebrow">ADMINISTRACIÓN / RABBITMQ</p><h1>Conecta la <em>mensajería.</em></h1><p>Colas, exchanges y enlaces en un espacio de administración protegido.</p></div><button class="button secondary" (click)="load()" [disabled]="busy()">Actualizar ↻</button></div>
+<aside class="scope-note"><span aria-hidden="true">⇄</span><div><strong>Espacio banco.admin.*</strong><p>Las colas de inscripciones y sus mensajes fallidos quedan fuera de este panel. Una cola solo se elimina si está vacía y sin consumidores.</p></div></aside>
+@if(error()){<p class="notice error" role="alert">{{error()}}</p>}
+@if(note()){<p class="notice success" role="status">{{note()}}</p>}
+@if(busy()){<p role="status">Procesando solicitud…</p>}
+@if(removal();as item){
+  <section class="confirm-panel" role="region" aria-label="Confirmar eliminación" aria-live="polite"><div><h2>¿Eliminar este recurso?</h2><p><code>{{item.kind}} / {{item.name}}</code></p>@if(item.kind==='bindings'){<p>{{item.exchange}} → {{item.queue}}</p>}<p>Esta acción no tiene deshacer. No se forzará el borrado.</p></div><button class="button secondary" [disabled]="busy()" (click)="removal.set(null)">Cancelar</button><button class="button danger" [disabled]="busy()" (click)="confirmRemoval()">Confirmar eliminación</button></section>
+}
+<div class="resource-grid">
+  <section class="resource-card"><p class="eyebrow">01 / DESTINO</p><h2>Colas</h2><p class="description">Almacenan mensajes hasta que un consumidor los procesa.</p>
+    <form #qf="ngForm" (ngSubmit)="qf.valid && createQueue()"><fieldset [disabled]="busy()||!!removal()"><legend class="sr-only">Crear cola</legend>
+      <label for="queue-name">Nombre de cola</label><input id="queue-name" name="name" [(ngModel)]="queueName" [pattern]="pattern" required maxlength="92" aria-describedby="queue-hint"><small id="queue-hint">Ejemplo: banco.admin.demo.queue</small>
+      <label for="queue-limit">Máximo de mensajes</label><input id="queue-limit" name="maxLength" [(ngModel)]="maxLength" type="number" required min="1" max="100000" step="1">
+      <button class="button primary" [disabled]="qf.invalid||busy()">Crear cola</button>
+    </fieldset></form>
+    @if(loaded()){<ul class="resources">@for(q of queues();track q.name){<li><div><code>{{q.name}}</code><small>{{q.type}} · Mensajes: {{q.messages??'—'}} · Consumidores: {{q.consumers??'—'}}</small></div><button class="text-button danger-text" [disabled]="busy()||!!removal()" [attr.aria-label]="'Eliminar cola '+q.name" (click)="ask('queues',q.name)">Eliminar</button></li>}@empty{<li class="empty-resource">No hay colas en este espacio.</li>}</ul>}
+  </section>
+  <section class="resource-card"><p class="eyebrow">02 / DISTRIBUCIÓN</p><h2>Exchanges</h2><p class="description">Enrutan los mensajes hacia las colas mediante bindings.</p>
+    <form #ef="ngForm" (ngSubmit)="ef.valid && createExchange()"><fieldset [disabled]="busy()||!!removal()"><legend class="sr-only">Crear exchange</legend>
+      <label for="exchange-name">Nombre de exchange</label><input id="exchange-name" name="name" [(ngModel)]="exchangeName" [pattern]="pattern" required maxlength="92" aria-describedby="exchange-hint"><small id="exchange-hint">Ejemplo: banco.admin.demo.exchange</small>
+      <label for="exchange-type">Tipo de enrutamiento</label><select id="exchange-type" name="type" [(ngModel)]="exchangeType"><option value="direct">Direct · coincidencia exacta</option><option value="topic">Topic · patrones de clave</option><option value="fanout">Fanout · todas las colas enlazadas</option></select>
+      <button class="button primary" [disabled]="ef.invalid||busy()">Crear exchange</button>
+    </fieldset></form>
+    @if(loaded()){<ul class="resources">@for(e of exchanges();track e.name){<li><div><code>{{e.name}}</code><small>{{e.type}} · Durable</small></div><button class="text-button danger-text" [disabled]="busy()||!!removal()" [attr.aria-label]="'Eliminar exchange '+e.name" (click)="ask('exchanges',e.name)">Eliminar</button></li>}@empty{<li class="empty-resource">No hay exchanges en este espacio.</li>}</ul>}
+  </section>
+</div>
+<section class="resource-card bindings"><p class="eyebrow">03 / CONEXIÓN</p><h2>Bindings</h2><p class="description">Selecciona el exchange de origen y la cola de destino. Después crea o consulta sus enlaces.</p>
+  <form #bf="ngForm" (ngSubmit)="bf.valid && createBinding()"><fieldset [disabled]="busy()||!loaded()||!!removal()"><legend class="sr-only">Enlazar recursos</legend><div class="pair-grid">
+    <div><label for="binding-exchange">Exchange de origen</label><select id="binding-exchange" name="exchange" [(ngModel)]="exchange" (ngModelChange)="pairChanged()" required><option value="">Selecciona un exchange</option>@for(e of exchanges();track e.name){<option [value]="e.name">{{e.name}}</option>}</select></div>
+    <div><label for="binding-queue">Cola de destino</label><select id="binding-queue" name="queue" [(ngModel)]="queue" (ngModelChange)="pairChanged()" required><option value="">Selecciona una cola</option>@for(q of queues();track q.name){<option [value]="q.name">{{q.name}}</option>}</select></div>
+  </div><label for="binding-key">Routing key</label><input id="binding-key" name="routingKey" [(ngModel)]="routingKey" [readonly]="isFanout()" pattern="[A-Za-z0-9._*#\-]{0,128}" maxlength="128" aria-describedby="key-hint"><small id="key-hint">{{isFanout()?'Fanout no necesita clave: se enviará vacía.':'En topic puedes usar * para una palabra y # para cero o más. Ejemplo: evento.#'}}</small>
+  <div class="actions"><button class="button primary" [disabled]="bf.invalid||busy()">Crear binding</button><button type="button" class="button secondary" (click)="loadBindings()" [disabled]="!exchange||!queue||busy()">Consultar bindings</button></div></fieldset></form>
+  @if(bindingsLoaded()){<ul class="resources">@for(b of bindings();track b.properties_key){<li><div><code>{{b.routing_key||'(sin clave)'}}</code><small>{{exchange}} → {{queue}}</small></div><button class="text-button danger-text" [disabled]="busy()||!!removal()" (click)="askBinding(b)">Eliminar binding</button></li>}@empty{<li class="empty-resource">No hay enlaces entre estos dos recursos.</li>}</ul>}
+</section>
